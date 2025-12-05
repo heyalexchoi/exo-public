@@ -219,11 +219,6 @@ python -m scripts.analyze_answers --days 1
 Provided by `mlflow` service in docker-compose.yml
 At http://localhost:5000/
 
-note: default mlflow traces / artifacts dir was 'mlruns', then 'mlartifacts'.
-I want the data to be in 'data', and also make it easier to grant permissions to the container user.
-so I moved mlartifacts to data/mlartifacts, then made a symlink from mlartifacts to data/mlartifacts BECAUSE the older trace metadata (in sqlite) point to the old paths. 
-TLDR: mlflow is now configured to write to data/mlartifacts. mlartifacts is a symlink to allow older runs to load traces.
-
 
 ## Cursor
 Cursor rules in
