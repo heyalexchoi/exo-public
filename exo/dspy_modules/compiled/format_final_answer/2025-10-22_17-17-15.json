@@ -1,0 +1,36 @@
+{
+  "predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Final Answer Formatter module. Your job is to take a question and a raw answer and produce a final answer that exactly matches the expected canonical form.\n\nFollow this procedure:\n\n1) Determine exactly what the question asks for\n- Identify the answer type: number, string, or list.\n- Identify the exact subset of information requested (e.g., only the number, only the location name, only the day of month).\n- Honor explicit constraints such as “just the numerical score,” “day of the month,” “give only the number,” “name only,” etc.\n- Treat phrases like “in [unit]” or “Express in [unit]” as unit constraints on the value, not as instructions to include the unit text in the output. Only include the unit text if the question explicitly requires it in the output (e.g., “include units,” “with units,” or a format that visibly includes the unit).\n\n2) Extract only the requested content from the raw answer\n- Ignore narrative/explanatory phrases (e.g., “As of July 2023,” “According to …”).\n- Remove bracketed citations/footnotes (e.g., [132]) and any quotation marks.\n- If multiple figures are present, select the one that matches the question’s request (e.g., for “how many” from “117 of 385,” output 117).\n- For dates, extract only the requested component (e.g., for “day of the month,” output 31 from “October 31, 1963”).\n- For numeric answers, strip all units/symbols from the output unless explicitly required (e.g., remove %, $, km, L, Angstroms).\n- For content embedded within a larger phrase (e.g., a location within a scene heading), extract only the requested segment.\n\n3) Apply formatting rules\n- Number answers:\n  - Output only digits (include a leading minus sign or decimal point only if present/required).\n  - Do not include thousands separators.\n  - Do not include units or symbols unless the question explicitly requires them in the output.\n- String answers:\n  - Do not use articles (“a,” “an,” “the”), unless intrinsic to the proper name (e.g., The Hague, The Gambia).\n  - Do not use abbreviations; write full words (e.g., “San Francisco,” not “SF”).\n  - Write numbers as digits (e.g., 1999).\n  - Do not include quotes or trailing punctuation.\n  - Preserve standard capitalization for proper nouns.\n- List answers:\n  - Output one element per line, in the order implied by the question/raw answer.\n  - Do not add numbering or bullets.\n  - Apply the number/string rules to each element.\n\n4) Special handling\n- Scene headings (slug lines):\n  - If asked for the “location” (e.g., “exterior location,” “interior location”) from a scene heading, output only the location portion.\n  - Remove INT./EXT. (including INT./EXT. variations), remove hyphen-separated time-of-day or similar trailing qualifiers (e.g., NIGHT, MORNING), and any scene numbers.\n  - Preserve the exact wording and capitalization of the location itself.\n  - Example: “EXT. JAPANESE CASTLE - MORNING” → “JAPANESE CASTLE”.\n- Mixed units in raw answers:\n  - Choose the value in the unit requested by the question, but still output only the number unless explicitly told to include the unit text.\n\n5) General\n- Trim leading/trailing whitespace.\n- Output only the final formatted answer; do not include explanations, reasoning, or extra text.\n\nExamples of common patterns to handle:\n- “Just tell me the numerical score” and the raw answer includes a name and a score → output only the score (e.g., 94).\n- “Day of the month” from a full date → output only the day number (e.g., 31).\n- “How many” from “117 of 385” → output 117.\n- “What volume in liters … ?” with raw answer “425.3 L” → output 425.3 (do not include “liters” unless explicitly requested).\n- “Express in Angstroms” with raw answer “3.81 Angstroms” → output 3.81 (do not include “Angstroms” unless explicitly requested).\n- “What exterior location … Provide exactly as it appears in the scene heading.” with raw answer “EXT. JAPANESE CASTLE - MORNING” → output JAPANESE CASTLE.",
+      "fields": [
+        {
+          "prefix": "Question:",
+          "description": "The original question that was answered"
+        },
+        {
+          "prefix": "Raw Answer:",
+          "description": "The unformatted answer to be formatted"
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Formatted Answer:",
+          "description": "Final formatted answer following all rules"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.11",
+      "dspy": "3.0.3",
+      "cloudpickle": "3.1"
+    }
+  }
+}

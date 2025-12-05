@@ -1,0 +1,29 @@
+.env
+
+/data/
+downloads_folder/
+downloads/
+output/
+
+# pycache
+__pycache__
+
+# venv
+venv
+
+# pycharm
+.idea
+.DS_Store
+
+
+#?
+apicache/
+throttle.ctrl
+
+mlruns/
+mlartifacts/
+mlartifacts
+
+.vscode/
+
+wandb/

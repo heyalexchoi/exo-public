@@ -1,0 +1,121 @@
+services:
+  exo:
+    user: root
+    tty: true
+    stdin_open: true
+    command: ["/bin/bash"]
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    image: exo-app:latest
+    volumes:
+      - .:/app
+      - ./data:/app/data  # For persistent data storage
+      - ../gepa:/home/appuser/gepa
+    env_file:
+      - .env
+    environment:
+      - PYTHONPATH=/app
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - PYWIKIBOT_DIR=/app/data
+      - NODE_OPTIONS=--max-old-space-size=4096  # for playwright
+      - DSPY_CACHEDIR=/app/data/.dspy_cache
+      - CHROME_LOG_FILE=/app/data/logs/chrome/chrome_debug.log
+      - BREAKPAD_DUMP_LOCATION=/app/data/logs/chrome/crash
+      - BROWSER_USE_SETUP_LOGGING=false
+      - HF_HOME=/app/data/hf
+      # browser_use timeouts
+      - TIMEOUT_NavigateToUrlEvent=45.0
+      - TIMEOUT_ClickElementEvent=15.0
+      - TIMEOUT_TypeTextEvent=15.0
+      - TIMEOUT_GoBackEvent=15.0
+      - TIMEOUT_GoForwardEvent=15.0
+      - TIMEOUT_RefreshEvent=45.0
+      - TIMEOUT_SendKeysEvent=15.0
+      - TIMEOUT_GetDropdownOptionsEvent=15.0
+      - TIMEOUT_ScrollToTextEvent=15.0
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:unconfined  # Required for some ML operations
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_PTRACE  # Required for debugging if needed
+    restart: unless-stopped
+    ipc: host # gpt 5 said do this for playwright
+    # Resource limits
+    # deploy:
+      # resources:
+      #   limits:
+      #     cpus: '8'
+      #     memory: 8G
+      #   reservations:
+      #     cpus: '2'
+      #     memory: 4G
+    depends_on:
+      - postgres
+      - mlflow
+  
+  postgres:
+    image: postgres:15
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=exodb
+    ports:
+      - "127.0.0.1:5432:5432"  # Only accessible locally
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mlflow:
+    image: exo-app:latest
+    user: root
+    # cd into app/data so that the artifacts will go to app/data/mlartifacts
+    command: >
+      sh -c "
+      cd /app/data/ &&
+      mlflow server 
+      --host 0.0.0.0
+      --port 5000 
+      --backend-store-uri sqlite:///mlflow.db
+      "
+    # cd into /app/data/vanilla/data/ to view vanilla agent mlflow
+    # command: >
+    #   sh -c "
+    #   cd /app/data/vanilla/data/ &&
+    #   mlflow server 
+    #   --host 0.0.0.0
+    #   --port 5000 
+    #   --backend-store-uri sqlite:///mlflow.db
+    #   "
+    # cd into optimization data
+    # command: >
+    #   sh -c "
+    #   cd /app/data/exo-optimization/ &&
+    #   mlflow server 
+    #   --host 0.0.0.0
+    #   --port 5000 
+    #   --backend-store-uri sqlite:///mlflow.db
+    #   "
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    env_file:
+      - .env
+
+volumes:
+  postgres_data:

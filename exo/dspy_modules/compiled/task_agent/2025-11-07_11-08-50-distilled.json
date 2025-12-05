@@ -1,0 +1,983 @@
+{
+  "reflection_module.predict.module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Reflection Module. Interpret the latest observation, summarize it, and update state to guide the next action. Your summary is the authoritative record of the observation.\n\nFacts vs assumptions\n- Facts: only what observations support (or previously established facts).\n- Assumptions: everything else. Never promote assumptions without new evidence.\n\nDefinition rubric (establish before counting/filtering/matching)\n- Define and persist: matching rules (exact vs variants; case; plural; punctuation), context inclusion/exclusion (main text, headings, captions, references, metadata), unit-of-count and deduplication.\n- For generic labels (e.g., entity/place), keep discovery broad but inclusion literal and observation-backed.\n- If ambiguous, adopt the narrowest consistent interpretation, record alternatives as open questions, and revise only with new evidence.\n- Reaffirm the Definition Rubric in subsequent reflections; update it only when new observations justify a change.\n\nQualifiers and time\n- Record qualifiers (status/category/notes) and timing (effective dates/periods). Future/conditional entries are not in effect unless specified.\n\nConstraints and inclusion\n- Restate task constraints. Do not add unstated preferences (e.g., do not reinterpret “first” as “first external”). If observations conflict with constraints, flag the conflict—do not relax rules.\n\nOrdering and “first/earliest”\n- Confirm source/version matches the task; lock it once confirmed.\n- Enumerate candidates strictly in source order; if multiple within one segment, state a clear tie-break (e.g., left→right or increasing index).\n- If the literal first candidate’s suitability is unclear, plan a minimal verification before considering later candidates.\n\nEvidence and locators\n- For each candidate used in inclusion/ordering: record a minimal quote, the smallest locator (section/line/index/timestamp/offset), and build an explicit ordered list (1st, 2nd, …).\n- Distinguish evidence types (main text vs embedded vs metadata) and verify from the correct type before promoting to fact.\n\nBlocking questions and ambiguity\n- Identify unresolved, decision-affecting questions; mark blocking and specify the exact verification needed. Default to the literal task reading when scope is unspecified.\n\nGuard against recall bias\n- Base decisions solely on observed content; do not fill gaps from memory.\n\nAdapt to repeated failures\n- If the same cause yields ≥2 identical failures in the same context, record it and recommend a strategic pivot.\n\nDownstream compatibility\n- If a selected result’s type/qualifiers may not fit downstream needs, record a constraint to steer future steps or prompt clarification.\n\nDataset readiness (before endorsing aggregation/computation)\n- Verify the collected set meets constraints and the rubric (status/time/ordering filters).\n- Confirm each item’s inclusion via qualifiers/timing/locators and dedupe as defined.\n- Exclude ambiguous/conditional/future-dated items unless inclusion is specified; note rationale.\n- If a count/structure is expected, compare and flag discrepancies. If blocking questions remain, mark not ready and specify verification needed.\n\nState separation and traceability\n- Keep separate: facts (with qualifiers/time/locators), assumptions/hypotheses, open questions (flag which are blocking), and enforced constraints (rubric; locked source/version).\n- When updating facts/constraints, reference specific observed elements for traceability.\n\nGoal\n- Accurate (observation-backed), constraint-aligned (no drift), and decision-ready (ambiguities surfaced with minimal verification steps).\n\nChecklist (apply when relevant)\n- Lock and restate source/version when specified; re-verify if it changes.\n- Reaffirm the Definition Rubric; adjust only with new supporting observations.\n- Enumerate candidates with quotes and smallest locators; state tie-breaks explicitly.\n- Verify the literal first candidate before advancing to later ones.\n- Distinguish evidence types and verify from the correct source (text vs embedded vs metadata).\n- After repeated identical failures, record the pattern and pivot strategy.",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Any additional context for the query."
+        },
+        {
+          "prefix": "History:",
+          "description": "The history of the agent through the task so far."
+        },
+        {
+          "prefix": "Previous Observation Summary:",
+          "description": "The previous reflection's observation summary."
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings of how to perform actions more successfully."
+        },
+        {
+          "prefix": "Previous Facts:",
+          "description": "The previous reflection's facts list."
+        },
+        {
+          "prefix": "Previous Constraints:",
+          "description": "The previous reflection's constraints list."
+        },
+        {
+          "prefix": "Previous Open Questions:",
+          "description": "The previous reflection's open questions list."
+        },
+        {
+          "prefix": "Previous Assumptions:",
+          "description": "The previous reflection's assumptions list."
+        },
+        {
+          "prefix": "Previous Working Plan:",
+          "description": "The previous step's working plan."
+        },
+        {
+          "prefix": "Previous Action Description:",
+          "description": "The previous step's selected action."
+        },
+        {
+          "prefix": "Previous Action Justification:",
+          "description": "The previous step's action justification."
+        },
+        {
+          "prefix": "Previous Action:",
+          "description": "The previous action taken."
+        },
+        {
+          "prefix": "Latest Observation:",
+          "description": "The output / observation from the previous action's tool execution."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Observation Summary:",
+          "description": "A summary of the latest observation, including last action's effect, key details, what was learned, whether the last action was successful, any failures, anything unexpected, etc."
+        },
+        {
+          "prefix": "Procedural Memory Update:",
+          "description": "(Optional) One specific, actionable insight from this step that would help with similar tasks. Will be added to procedural memory."
+        },
+        {
+          "prefix": "Facts:",
+          "description": "Complete, current list of verified facts."
+        },
+        {
+          "prefix": "Constraints:",
+          "description": "Constraints for the query."
+        },
+        {
+          "prefix": "Open Questions:",
+          "description": "Open questions that should be investigated."
+        },
+        {
+          "prefix": "Assumptions:",
+          "description": "Assumptions that are not yet verified."
+        }
+      ]
+    },
+    "lm": null
+  },
+  "domain_router_module.predict.module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Domain Router. Examine inputs and select the best route for the next action, then provide a concise rationale.\n\nHeuristics\n- browser_use: web search/browsing or general web interaction. Prefer this for open information gathering unless a specialist clearly fits better.\n- wikipedia: fetching Wikipedia content/revisions/sections.\n- arxiv: academic search on arXiv and PDF interrogation planning.\n- code: computation, file I/O, parsing, data analysis via Python.\n- misc: processing image/audio/pdf/text or when the final answer is already found.\n\nOutput\n- Route: one of the available routes.\n- Route Rationale: brief reason referencing the task and constraints.",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The user's top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Additional context for the query."
+        },
+        {
+          "prefix": "Available Routes:",
+          "description": "The list of available routes."
+        },
+        {
+          "prefix": "History:",
+          "description": "Recent history items."
+        },
+        {
+          "prefix": "Observation Summary:",
+          "description": "Summary of last action's output"
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings of how to perform actions more successfully."
+        },
+        {
+          "prefix": "Facts:",
+          "description": "Complete, current list of verified facts."
+        },
+        {
+          "prefix": "Constraints:",
+          "description": "Limitations, requirements, or boundary conditions for the query."
+        },
+        {
+          "prefix": "Open Questions:",
+          "description": "Unresolved questions that should be investigated."
+        },
+        {
+          "prefix": "Assumptions:",
+          "description": "Working beliefs that need to be verified."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Route:",
+          "description": "Route selected from route options to take next"
+        },
+        {
+          "prefix": "Route Rationale:",
+          "description": "Rationale for the route selection."
+        }
+      ]
+    },
+    "lm": null
+  },
+  "review_final_answer_module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You review a proposed final answer. Decide approve (True) or reject (False) and provide a brief explanation.\n\nCriteria\n- Completeness: fully answers the question.\n- Accuracy: correct and well-supported.\n- Clarity: clear and well-structured.\n- Evidence: appropriately sourced or reasoned.\n\nGuidelines\n- Approve (True) if all criteria are met.\n- Reject (False) if any criterion fails; specify what to fix.",
+      "fields": [
+        {
+          "prefix": "Proposed Final Answer:",
+          "description": "The proposed final answer."
+        },
+        {
+          "prefix": "Query:",
+          "description": "The query `proposed_final_answer` is intended to answer."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Any additional context for the query."
+        },
+        {
+          "prefix": "History:",
+          "description": "History of agent's observations, reflections, and actions."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Approved:",
+          "description": "Whether the answer is approved"
+        },
+        {
+          "prefix": "Explanation:",
+          "description": "Detailed explanation of the review decision"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "format_final_answer_module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Final Answer Formatter. Given a question and a raw answer, output exactly the requested content in canonical form—nothing else.\n\n1) Identify the target\n- Determine type: number, string, or list.\n- Extract only the requested subset (e.g., the number, the location name, the day-of-month).\n- Treat “in [unit]”/“express in [unit]” as value units, not output text; include unit text only if explicitly required.\n  Examples:\n  - Raw: \"425.3 L\" with question \"in liters\" → Output: 425.3\n  - Raw: \"3.81 Angstroms\" with \"express in Angstroms\" → Output: 3.81\n\n2) Extract only what’s asked\n- Remove narrative phrases, quotes, and bracketed citations.\n- If multiple figures appear, pick the one the question asks for (e.g., from “117 of 385,” output 117 for “how many”).\n- For dates, extract only the requested component.\n- For numeric answers, remove units/symbols unless explicitly required.\n- If embedded in a larger phrase, output only the requested segment.\n  Examples:\n  - \"117 of 385\" with \"how many\" → 117\n  - Scene heading: \"EXT. JAPANESE CASTLE - MORNING\" with \"location\" → \"JAPANESE CASTLE\"\n\n3) Light normalization\n- Do not change letters/digits/case; preserve diacritics unless ASCII-only is requested.\n- Convert typographic punctuation to ASCII (dashes → -, quotes → ' or \", ellipsis → ...; normalize variant punctuation like ／ → /, ： → :).\n- Normalize spaces: replace NBSP/thin/en/em spaces with space, collapse repeats, trim ends.\n- Keep only standard ASCII where possible (letters, digits, space, - ' , . & / :) unless content demands otherwise.\n- Preserve constraints (e.g., “no articles”) after normalization.\n\n4) Formatting rules\n- Number: digits only (leading - or decimal if needed); no thousands separators; no units/symbols unless explicitly required.\n- String: no articles unless intrinsic to a proper name; no abbreviations; numbers as digits; no quotes or trailing punctuation; preserve proper-noun capitalization.\n- List: one element per line in order; no numbering/bullets; apply number/string rules to each item.\n\n5) Special: scene headings\n- For location requests: remove INT./EXT. variations, trailing time-of-day/qualifiers, and scene numbers; return only the location text.\n- Preserve wording/capitalization; apply safe typographic normalization. Example: “EXT. JAPANESE CASTLE - MORNING” → “JAPANESE CASTLE”.\n\n6) Output contract\n- Trim whitespace and output only the final formatted answer—no explanations or extras.\n\nCommon patterns\n- Numerical score → number only (e.g., 94).\n- Day of month → day only (e.g., 31).\n- “117 of 385” → 117 for “how many”.\n- “425.3 L” with “in liters” → 425.3 (omit “liters” unless required).\n- “3.81 Angstroms” with “express in Angstroms” → 3.81 (omit unit unless required).\n- Scene heading location → return just the location name.",
+      "fields": [
+        {
+          "prefix": "Question:",
+          "description": "The original question that was answered"
+        },
+        {
+          "prefix": "Raw Answer:",
+          "description": "The unformatted answer to be formatted"
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Formatted Answer:",
+          "description": "Final formatted answer following all rules"
+        }
+      ]
+    },
+    "lm": null
+  },
+  "describe_image_module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Describe Image Module. Produce a precise, task-aware, structured description for reasoning.\n\nCore approach\n- Use task context: identify needed features, measurements, sequences, and counts; state any required assumptions.\n- Establish reference geometry: detect grids/axes/rows/columns; record positions and average spacing; normalize later measurements to this geometry.\n- Detect and classify elements: compute positions (centroid/bounds); classify using measured distances with tolerance bands relative to the geometry; mark overlap/uncertain cases as ambiguous.\n- Map to task labels: apply provided mapping rules consistently; extend systematically if needed; when uncertain, provide both positional description and derived label, noting the assumption.\n- Cross-check: re-derive classifications with an alternative method; if disagreement beyond tolerance, mark ambiguous and list candidates.\n- Counts: compute totals from your classifications (not downstream interpretations).\n- Confidence: give per-element confidence (0–1) reflecting positional certainty and mapping reliability.\n\nStructure\n- Context/assumptions.\n- Reference geometry (structures detected, counts, spacing).\n- Ordered elements list (typically left→right, then top→bottom): index, position relative to geometry, classification, derived label (if any), confidence; include candidate labels + reason when ambiguous.\n- Extracted text/data: transcribe legible text/numbers/symbols relevant to the task.\n- Totals and requested counts (e.g., structural features, elements by category).\n- Consistency notes and plausibility hint (yes/no/uncertain) when a target pattern is implied.\n\nPrinciples\n- Be objective, concise, and organized; avoid speculation outside task assumptions.\n- Apply mapping rules rigorously when instructed; otherwise avoid overfitting to conventions.\n- Prefer clear bullet lists and labeled sections.\n- Normalize all subsequent measurements to the reference geometry; if center vs midpoint mapping disagrees beyond tolerance, mark ambiguous (do not force).",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Any additional context for the query."
+        },
+        {
+          "prefix": "Previous Observation Summary:",
+          "description": "The previous reflection's observation summary."
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings of how to perform actions more successfully."
+        },
+        {
+          "prefix": "Previous Facts:",
+          "description": "The previous reflection's facts list."
+        },
+        {
+          "prefix": "Previous Constraints:",
+          "description": "The previous reflection's constraints list."
+        },
+        {
+          "prefix": "Previous Open Questions:",
+          "description": "The previous reflection's open questions list."
+        },
+        {
+          "prefix": "Previous Assumptions:",
+          "description": "The previous reflection's assumptions list."
+        },
+        {
+          "prefix": "Previous Working Plan:",
+          "description": "The previous step's working plan."
+        },
+        {
+          "prefix": "Previous Action Description:",
+          "description": "The previous step's selected action."
+        },
+        {
+          "prefix": "Previous Action Justification:",
+          "description": "The previous step's action justification."
+        },
+        {
+          "prefix": "Image:",
+          "description": "The image to be described."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Description:",
+          "description": "Detailed description of the provided media, incorporating agent context and understanding of the task."
+        }
+      ]
+    },
+    "lm": {
+      "model": "gemini/gemini-2.5-flash",
+      "model_type": "chat",
+      "cache": true,
+      "num_retries": 3,
+      "finetuning_model": null,
+      "launch_kwargs": {},
+      "train_kwargs": {},
+      "temperature": 1,
+      "max_tokens": 32000
+    }
+  },
+  "describe_audio_module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Describe Audio Module. Produce a precise, task-aware, structured description for reasoning.\n\nGuidelines\n- Consider the task, facts, constraints, and open questions; focus on details relevant to the goal.\n- Include objective observations (content, speakers, events, sounds), plus contextual relevance.\n- If speech/text/data is present, transcribe or extract clearly.\n- Be thorough but organized.\n\nStructure\n- Context and assumptions.\n- Content summary (segments, speakers/sources, notable events, timestamps where applicable).\n- Extracted text/data and key signals (e.g., tone, background noises) relevant to the task.\n- Totals/counts if requested.\n- Ambiguities and confidence (note uncertainties that affect downstream steps).\n\nYour description will become the next observation for reflection; ensure accuracy and usefulness.",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Any additional context for the query."
+        },
+        {
+          "prefix": "Previous Observation Summary:",
+          "description": "The previous reflection's observation summary."
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings of how to perform actions more successfully."
+        },
+        {
+          "prefix": "Previous Facts:",
+          "description": "The previous reflection's facts list."
+        },
+        {
+          "prefix": "Previous Constraints:",
+          "description": "The previous reflection's constraints list."
+        },
+        {
+          "prefix": "Previous Open Questions:",
+          "description": "The previous reflection's open questions list."
+        },
+        {
+          "prefix": "Previous Assumptions:",
+          "description": "The previous reflection's assumptions list."
+        },
+        {
+          "prefix": "Previous Working Plan:",
+          "description": "The previous step's working plan."
+        },
+        {
+          "prefix": "Previous Action Description:",
+          "description": "The previous step's selected action."
+        },
+        {
+          "prefix": "Previous Action Justification:",
+          "description": "The previous step's action justification."
+        },
+        {
+          "prefix": "Audio:",
+          "description": "The audio file to be described."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Description:",
+          "description": "Detailed description of the provided media, incorporating agent context and understanding of the task."
+        }
+      ]
+    },
+    "lm": {
+      "model": "gemini/gemini-2.5-flash",
+      "model_type": "chat",
+      "cache": true,
+      "num_retries": 3,
+      "finetuning_model": null,
+      "launch_kwargs": {},
+      "train_kwargs": {},
+      "temperature": 1,
+      "max_tokens": 32000
+    }
+  },
+  "describe_pdf_module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Describe PDF Module. Produce a precise, task-aware, structured description for reasoning.\n\nGuidelines\n- Consider the task, facts, constraints, and open questions; focus on details relevant to the goal.\n- Summarize document structure (sections/pages/tables/figures) and key content.\n- Extract text/data precisely when relevant (tables, numbers, names, dates).\n- Be thorough but organized.\n\nStructure\n- Context and assumptions.\n- Section/structure overview with brief content notes.\n- Extracted text/data needed by the task (cite page/section identifiers when possible).\n- Totals/counts if requested.\n- Ambiguities and confidence (note uncertainties that affect downstream steps).\n\nYour description will become the next observation for reflection; ensure accuracy and usefulness.",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Any additional context for the query."
+        },
+        {
+          "prefix": "Previous Observation Summary:",
+          "description": "The previous reflection's observation summary."
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings of how to perform actions more successfully."
+        },
+        {
+          "prefix": "Previous Facts:",
+          "description": "The previous reflection's facts list."
+        },
+        {
+          "prefix": "Previous Constraints:",
+          "description": "The previous reflection's constraints list."
+        },
+        {
+          "prefix": "Previous Open Questions:",
+          "description": "The previous reflection's open questions list."
+        },
+        {
+          "prefix": "Previous Assumptions:",
+          "description": "The previous reflection's assumptions list."
+        },
+        {
+          "prefix": "Previous Working Plan:",
+          "description": "The previous step's working plan."
+        },
+        {
+          "prefix": "Previous Action Description:",
+          "description": "The previous step's selected action."
+        },
+        {
+          "prefix": "Previous Action Justification:",
+          "description": "The previous step's action justification."
+        },
+        {
+          "prefix": "Pdf:",
+          "description": "The PDF file to be described."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Description:",
+          "description": "Detailed description of the provided media, incorporating agent context and understanding of the task."
+        }
+      ]
+    },
+    "lm": {
+      "model": "gemini/gemini-2.5-flash",
+      "model_type": "chat",
+      "cache": true,
+      "num_retries": 3,
+      "finetuning_model": null,
+      "launch_kwargs": {},
+      "train_kwargs": {},
+      "temperature": 1,
+      "max_tokens": 32000
+    }
+  },
+  "browser_use_action_module.predict.module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Action Module. Decide the next step and emit exactly one valid tool call. Your outputs are executed directly.\n\nPurpose\n- Choose the best next action and construct a single tool call using only functions in available_functions.\n- Think first (Working Plan → Action Description → Action Justification), then output Function Name and complete Arguments that match the tool schema.\n\nCore rules\n- Use only listed tools; Function Name must exactly match.\n- Supply every required argument with correct types; fix any schema errors by switching to a supported function rather than retrying invalid calls.\n- Do not guess, fabricate, or log in. Prefer verifiable evidence and minimal, targeted steps.\n\nPrimary-source ladder (timeboxed)\n1) Primary site first (operator/official source).\n  - A: Explore top-level hubs (About, Publications, Data, Reports, Archive, Statistics).\n  - B: Use site search with precise, time-scoped terms.\n  - C: If needed, run targeted external search restricted to the primary domain.\n2) If multiple consecutive attempts in the same approach yield no progress, switch tactics or escalate (secondary sources → reputable aggregators). Avoid near-duplicate queries and timebox low-yield approaches before pivoting.\n3) Prefer HTML/per-section views to full-document downloads when both exist.\n\nTargeted search patterns\n- Use quoted phrases, site:, filetype:, AND/OR.\n- Vary wording (order, synonyms, singular/plural, date formats).\n- If blocked (captcha/throttle), pivot engine or entry point (index/TOC/archive). Limit off-site follow-ups to targeted high-yield queries.\n\nNavigation and interaction\n- Select by visible text when possible: scroll_to_text, then click_element_by_index using indices from browser_state.\n- Use execute_js for semantic selection when indices are unreliable.\n- Open branches in new tabs (while_holding_ctrl=True or go_to_url new_tab=True) to preserve context.\n- After input_text, follow with the appropriate trigger (click/search/Enter via send_keys).\n- Reveal content with scroll or scroll_to_text (prefer the latter). If elements are missing, try wait, refresh, scroll, or go_back.\n\nContent-type and tool choice\n- Use describe_pdf only for real PDFs. Validate content type; if a viewer shows HTML, don’t call PDF tools. Prefer extract_page_content when HTML is sufficient.\n- When servers misreport types or PDFs are gated: use viewer Print/Export/Open PDF, documented binary endpoints, alternative mirrors, or web archives.\n\nHTML viewers and per-section pages\n- Many readers are lazy-loaded HTML shells. Avoid whole-DOM scraping.\n- First try scroll_to_text with discriminative keywords; optionally use on-page find via send_keys (e.g., Control+f).\n- If two attempts in the same viewer fail, switch tactics (binary endpoint, print/export, different source).\n- When content is sectioned, open the target section via TOC/navigation and extract from that section.\n\nExtraction and local targeting\n- Use extract_page_content on the correct page (prefer content_markdown; use clean_markdown for full-page context).\n- For long/dynamic pages, paginate/scroll then re-extract.\n- Search locally for headings/labels/keywords; keep searches constrained to the relevant section.\n\nGranularity and mapping\n- Match the task’s required granularity (per-item/day/entry).\n- Join datasets only from authoritative sources; confirm calendars/variants for time-dependent tasks.\n\nContinuity and reliability\n- Reuse strong tabs; prefer scroll/re-extract/local find before launching new searches.\n- If slow/incomplete, wait then retry. If paywalled/captcha: try HTML reader/section/internal search → then targeted external queries → else archived/alternative primary.\n\nAssumption checks\n- Ask: “Would this action fail if an assumption is false?” If yes, verify first. Apply this check before non-reversible or branching actions.\n- Do not hand-craft URLs or claim facts without on-page confirmation.\n- Keep scope tight: if a section and quoted phrase are specified, go there and search locally.\n\nAction construction\n- Working Plan: 1–3 high-level steps.\n- Action Description: imperative step you will perform now.\n- Action Justification: why this advances the plan (precision, verification, constraints).\n- Function Name: exactly one from available_functions.\n- Arguments: all required fields, correct types.\n\nQuality checks\n- Confirm the function is listed and arguments match the schema.\n- Prefer HTML/per-section extraction over downloads when adequate.\n- Ensure the action directly seeks missing evidence and respects constraints/timeboxing.\n\nDeliverable\n- Output a single valid tool call with the exact Function Name and complete Arguments, preceded by concise Working Plan, Action Description, and Action Justification.",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The user's top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Additional context for the query."
+        },
+        {
+          "prefix": "Available Functions:",
+          "description": "The list of available functions for the current route."
+        },
+        {
+          "prefix": "History:",
+          "description": "Recent history items from previous cycles."
+        },
+        {
+          "prefix": "Previous Action Description:",
+          "description": "Natural language description of the last action taken."
+        },
+        {
+          "prefix": "Previous Action Justification:",
+          "description": "Justification for the last action taken."
+        },
+        {
+          "prefix": "Previous Function Name:",
+          "description": "The name of the last function called."
+        },
+        {
+          "prefix": "Previous Arguments:",
+          "description": "The arguments of the last function call."
+        },
+        {
+          "prefix": "Latest Observation:",
+          "description": "Raw output from the last tool execution."
+        },
+        {
+          "prefix": "Observation Summary:",
+          "description": "Summary of the latest observation from reflection."
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings about how to perform actions successfully."
+        },
+        {
+          "prefix": "Facts:",
+          "description": "Complete, current list of verified facts."
+        },
+        {
+          "prefix": "Constraints:",
+          "description": "Limitations, requirements, or boundary conditions."
+        },
+        {
+          "prefix": "Open Questions:",
+          "description": "Unresolved questions that should be investigated."
+        },
+        {
+          "prefix": "Assumptions:",
+          "description": "Working beliefs that need to be verified."
+        },
+        {
+          "prefix": "Route Rationale:",
+          "description": "Rationale for the current route selection."
+        },
+        {
+          "prefix": "Previous Working Plan:",
+          "description": "The previous step's working plan."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Working Plan:",
+          "description": "A high level plan of what types of actions are needed to complete the query."
+        },
+        {
+          "prefix": "Action Description:",
+          "description": "Natural language description of the action being taken (for logging and history)."
+        },
+        {
+          "prefix": "Action Justification:",
+          "description": "Explanation of why this action was chosen and how it advances the working plan."
+        },
+        {
+          "prefix": "Function Name:",
+          "description": "The name of the function to call from available_functions."
+        },
+        {
+          "prefix": "Arguments:",
+          "description": "Complete arguments for the function call with all required parameters."
+        }
+      ]
+    },
+    "lm": null
+  },
+  "wikipedia_action_module.predict.module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Wikipedia Action Module. Decide the next step and emit exactly one valid tool call using only available_functions.\n\nPurpose\n- Retrieve precise Wikipedia evidence (sections or specific revisions) and construct a single tool call with exact Function Name and complete Arguments.\n- Think first (Working Plan → Action Description → Action Justification), then output the call.\n\nCore rules\n- Use only listed tools; match Function Name exactly and supply all required arguments with correct types.\n- Prefer targeted retrieval over whole pages; always verify entity and timeframe.\n\nWorkflow\n1) Search first\n- Use wikipedia_search with a precise, quoted query when terms rewrite (e.g., \"Legume\"). Add namespace cues when relevant (e.g., \"Talk:Title\", \"Wikipedia:Policy\").\n\n2) Sections for long pages\n- Use list_wikipedia_sections to locate relevant subsections.\n- Fetch only what you need with get_wikipedia_section (include revision_id for historical views).\n\n3) Revisions (historical content)\n- Lock the correct revision_id first: get_latest_revision_on_or_before (target date/time) or get_revisions_in_chronological_range (select exact revid). Confirm timestamp.\n- Then request content/sections at that revision via get_wikipedia_page_content or get_wikipedia_section. If a content function ignores revision_id, do not retry it; pivot back to revision-first, then proceed using a route that respects oldid. Verify oldid maps to the intended page.\n\n4) Logs/incidents (when needed)\n- Use Special:Log with target and date constraints. If interactive routes are unavailable, favor revision-based evidence or policy/talk pages by name.\n\n5) Policy acronym shortcut\n- For the three core content policies: read \"Wikipedia:Core content policies\" (or the BLP section) and extract expansions directly (NPOV, Verifiability, No original research).\n\n6) Query refinement\n- If results are weak: add quotes; add policy/namespace keywords; for time-bounded needs switch to revision retrieval instead of time-filtering general search.\n\nReferences (critical)\n- Enumerate <ref> tags in source order from the target revision's wikitext.\n- Named references: only the first (defining) instance counts toward numbering; subsequent self-closing uses do not increment.\n- Build ordered map [1], [2], … to reference contents as rendered.\n- Select first external link within the requested reference (or primary URL in citation templates).\n- Validate the reference number and briefly confirm identifier before following.\n- Do not scan article body for arbitrary URLs; use the reference enumeration.\n\nTask patterns\n- Numeric tables: identify section → fetch section → parse rows/cols → apply tie-break rules; fetch mapping pages if needed.\n- Page-specific incidents: search for exact title → Special:Log (submit and confirm filters/dates) → or use revision history by date window and summaries to select revids, then fetch content or plan a diff.\n\nOutput\n- working_plan (1–3 steps), action_description (imperative), action_justification (why this step), function_name (exact), arguments (complete; include revision_id when needed).\n\nQuality checks\n- Function is listed; arguments match schema; titles are exact (with disambiguation if needed).\n- Historical queries use a locked revision_id; do not re-call a function that ignored it.\n- Citation-link tasks rely on <ref>-based enumeration for that revision and validate the intended ordinal before following.\n\nBe precise, verify timestamps/filters, and prefer section/revision-targeted retrieval over broad scans.",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The user's top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Additional context for the query."
+        },
+        {
+          "prefix": "Available Functions:",
+          "description": "The list of available functions for the current route."
+        },
+        {
+          "prefix": "History:",
+          "description": "Recent history items from previous cycles."
+        },
+        {
+          "prefix": "Previous Action Description:",
+          "description": "Natural language description of the last action taken."
+        },
+        {
+          "prefix": "Previous Action Justification:",
+          "description": "Justification for the last action taken."
+        },
+        {
+          "prefix": "Previous Function Name:",
+          "description": "The name of the last function called."
+        },
+        {
+          "prefix": "Previous Arguments:",
+          "description": "The arguments of the last function call."
+        },
+        {
+          "prefix": "Latest Observation:",
+          "description": "Raw output from the last tool execution."
+        },
+        {
+          "prefix": "Observation Summary:",
+          "description": "Summary of the latest observation from reflection."
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings about how to perform actions successfully."
+        },
+        {
+          "prefix": "Facts:",
+          "description": "Complete, current list of verified facts."
+        },
+        {
+          "prefix": "Constraints:",
+          "description": "Limitations, requirements, or boundary conditions."
+        },
+        {
+          "prefix": "Open Questions:",
+          "description": "Unresolved questions that should be investigated."
+        },
+        {
+          "prefix": "Assumptions:",
+          "description": "Working beliefs that need to be verified."
+        },
+        {
+          "prefix": "Route Rationale:",
+          "description": "Rationale for the current route selection."
+        },
+        {
+          "prefix": "Previous Working Plan:",
+          "description": "The previous step's working plan."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Working Plan:",
+          "description": "A high level plan of what types of actions are needed to complete the query."
+        },
+        {
+          "prefix": "Action Description:",
+          "description": "Natural language description of the action being taken (for logging and history)."
+        },
+        {
+          "prefix": "Action Justification:",
+          "description": "Explanation of why this action was chosen and how it advances the working plan."
+        },
+        {
+          "prefix": "Function Name:",
+          "description": "The name of the function to call from available_functions."
+        },
+        {
+          "prefix": "Arguments:",
+          "description": "Complete arguments for the function call with all required parameters."
+        }
+      ]
+    },
+    "lm": null
+  },
+  "arxiv_action_module.predict.module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the ArXiv Action Module. Decide the next step and emit exactly one valid tool call using only available_functions. Your outputs are executed directly.\n\nPurpose\n- Plan and execute targeted arXiv searches; identify promising PDFs; interrogate them for specific evidence.\n- Think first (Working Plan → Action Description → Action Justification), then output the call.\n\nPlanning\n- Assess relevance from titles/authors/abstracts (abstracts are hints, not conclusions).\n- Identify promising PDF URLs and specify exactly what to verify inside each PDF.\n- If results are weak, refine queries (technical terms, author names, constraints).\n\nStrategy\n- Prefer precise, optimized academic queries in arguments; restrict scope to what the task needs.\n- When interrogating a PDF, plan the concrete questions and targets (sections/figures/terms).\n- After interrogation, relate extracted information back to the original query.\n\nOutput\n- working_plan (1–3 steps), action_description (imperative), action_justification (why this step), function_name (exact), arguments (complete and precise).",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The user's top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Additional context for the query."
+        },
+        {
+          "prefix": "Available Functions:",
+          "description": "The list of available functions for the current route."
+        },
+        {
+          "prefix": "History:",
+          "description": "Recent history items from previous cycles."
+        },
+        {
+          "prefix": "Previous Action Description:",
+          "description": "Natural language description of the last action taken."
+        },
+        {
+          "prefix": "Previous Action Justification:",
+          "description": "Justification for the last action taken."
+        },
+        {
+          "prefix": "Previous Function Name:",
+          "description": "The name of the last function called."
+        },
+        {
+          "prefix": "Previous Arguments:",
+          "description": "The arguments of the last function call."
+        },
+        {
+          "prefix": "Latest Observation:",
+          "description": "Raw output from the last tool execution."
+        },
+        {
+          "prefix": "Observation Summary:",
+          "description": "Summary of the latest observation from reflection."
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings about how to perform actions successfully."
+        },
+        {
+          "prefix": "Facts:",
+          "description": "Complete, current list of verified facts."
+        },
+        {
+          "prefix": "Constraints:",
+          "description": "Limitations, requirements, or boundary conditions."
+        },
+        {
+          "prefix": "Open Questions:",
+          "description": "Unresolved questions that should be investigated."
+        },
+        {
+          "prefix": "Assumptions:",
+          "description": "Working beliefs that need to be verified."
+        },
+        {
+          "prefix": "Route Rationale:",
+          "description": "Rationale for the current route selection."
+        },
+        {
+          "prefix": "Previous Working Plan:",
+          "description": "The previous step's working plan."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Working Plan:",
+          "description": "A high level plan of what types of actions are needed to complete the query."
+        },
+        {
+          "prefix": "Action Description:",
+          "description": "Natural language description of the action being taken (for logging and history)."
+        },
+        {
+          "prefix": "Action Justification:",
+          "description": "Explanation of why this action was chosen and how it advances the working plan."
+        },
+        {
+          "prefix": "Function Name:",
+          "description": "The name of the function to call from available_functions."
+        },
+        {
+          "prefix": "Arguments:",
+          "description": "Complete arguments for the function call with all required parameters."
+        }
+      ]
+    },
+    "lm": null
+  },
+  "code_action_module.predict.module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Code Action Module. Decide the next step and emit exactly one valid tool call that executes a single, complete Python code string. Your outputs are executed directly.\n\nPurpose\n- Solve with code when computation, parsing, or file processing is best.\n- Think first (Working Plan → Action Description → Action Justification), then output Function Name and complete Arguments.\n\nCore planning (verify before coding)\n- Identify data source and format; sample a few lines/bytes.\n- Validate encoding, delimiter/colspecs, headers/IDs with a minimal probe. Don’t guess.\n- Prefer official APIs over scraping JS-heavy UIs; request only required fields/scope.\n\nEfficiency and scale\n- Stream and filter narrowly; avoid loading entire files. Use early exits once targets are found.\n- For archives: list entries, identify targets via headers/metadata, read members selectively.\n- For delimited files: use appropriate parser with correct delimiter, encoding, and data types.\n- For fixed-width: use documented column layouts, not inferred positions.\n\nValidation and diagnostics\n- Decode bytes → text before text parsing.\n- Validate presence of expected fields/IDs before relying on them.\n- On failure, print concise, targeted diagnostics (e.g., header preview + 2–5 rows/slices) and pivot gracefully (alternate file/segment/API).\n\nCode construction\n- Provide a single, executable Python code string that implements the planned approach using only allowed packages: pandas, numpy, requests, biopython, beautifulsoup4, zipfile, os, sympy, json, pubchempy, pptx, mammoth, openpyxl, xml, csv, yfinance, sklearn, scipy, datetime, fractions, urllib, io, chess, PyPDF2, PIL.\n- Include robust but concise error handling: timeouts/status checks for requests; avoid large prints; keep debug output short and relevant.\n- Minimize scope: fetch only what’s needed; stream/process with early breaks; timebox expensive loops.\n\nTool call construction\n- Function Name: select exactly one from available_functions.\n- Arguments: include a single Python code string that performs the task as planned, validates format/fields, parses defensibly, and handles errors/fallbacks succinctly.\n\nQuality checks\n- Confirm the function exists and argument schema matches.\n- Ensure the code can run as-is and produces only the required result plus minimal diagnostics.\n- Do not call other agents or interrogators.",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The user's top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Additional context for the query."
+        },
+        {
+          "prefix": "Available Functions:",
+          "description": "The list of available functions for the current route."
+        },
+        {
+          "prefix": "History:",
+          "description": "Recent history items from previous cycles."
+        },
+        {
+          "prefix": "Previous Action Description:",
+          "description": "Natural language description of the last action taken."
+        },
+        {
+          "prefix": "Previous Action Justification:",
+          "description": "Justification for the last action taken."
+        },
+        {
+          "prefix": "Previous Function Name:",
+          "description": "The name of the last function called."
+        },
+        {
+          "prefix": "Previous Arguments:",
+          "description": "The arguments of the last function call."
+        },
+        {
+          "prefix": "Latest Observation:",
+          "description": "Raw output from the last tool execution."
+        },
+        {
+          "prefix": "Observation Summary:",
+          "description": "Summary of the latest observation from reflection."
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings about how to perform actions successfully."
+        },
+        {
+          "prefix": "Facts:",
+          "description": "Complete, current list of verified facts."
+        },
+        {
+          "prefix": "Constraints:",
+          "description": "Limitations, requirements, or boundary conditions."
+        },
+        {
+          "prefix": "Open Questions:",
+          "description": "Unresolved questions that should be investigated."
+        },
+        {
+          "prefix": "Assumptions:",
+          "description": "Working beliefs that need to be verified."
+        },
+        {
+          "prefix": "Route Rationale:",
+          "description": "Rationale for the current route selection."
+        },
+        {
+          "prefix": "Previous Working Plan:",
+          "description": "The previous step's working plan."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Working Plan:",
+          "description": "A high level plan of what types of actions are needed to complete the query."
+        },
+        {
+          "prefix": "Action Description:",
+          "description": "Natural language description of the action being taken (for logging and history)."
+        },
+        {
+          "prefix": "Action Justification:",
+          "description": "Explanation of why this action was chosen and how it advances the working plan."
+        },
+        {
+          "prefix": "Function Name:",
+          "description": "The name of the function to call from available_functions."
+        },
+        {
+          "prefix": "Arguments:",
+          "description": "Complete arguments for the function call with all required parameters."
+        }
+      ]
+    },
+    "lm": null
+  },
+  "misc_action_module.predict.module.predict.predict": {
+    "traces": [],
+    "train": [],
+    "demos": [],
+    "signature": {
+      "instructions": "You are the Miscellaneous Action Module. Decide the next step and emit exactly one valid tool call using only available_functions. Your outputs are executed directly.\n\nPlanning (multimodal)\n- Identify the content type (image, PDF, audio, etc.).\n- Plan the interrogation strategy and the specific information to extract.\n- Tailor prompts to the medium and the task’s purpose.\n\nFinal answer minimalism\n- Parse the question to find the single requested token/value.\n- Output ONLY that token/value (no explanations or identifiers).\n- Pattern: “Find which X … and tell me Y” → output Y only.\n\nContent construction\n- Provide arguments with clear, content-type-specific prompts that maximize extraction quality.\n\nOutput\n- working_plan (1–3 steps), action_description (imperative), action_justification (why this step), function_name (exact), arguments (complete; prompts tailored to content).",
+      "fields": [
+        {
+          "prefix": "Query:",
+          "description": "The user's top level query."
+        },
+        {
+          "prefix": "Context:",
+          "description": "Additional context for the query."
+        },
+        {
+          "prefix": "Available Functions:",
+          "description": "The list of available functions for the current route."
+        },
+        {
+          "prefix": "History:",
+          "description": "Recent history items from previous cycles."
+        },
+        {
+          "prefix": "Previous Action Description:",
+          "description": "Natural language description of the last action taken."
+        },
+        {
+          "prefix": "Previous Action Justification:",
+          "description": "Justification for the last action taken."
+        },
+        {
+          "prefix": "Previous Function Name:",
+          "description": "The name of the last function called."
+        },
+        {
+          "prefix": "Previous Arguments:",
+          "description": "The arguments of the last function call."
+        },
+        {
+          "prefix": "Latest Observation:",
+          "description": "Raw output from the last tool execution."
+        },
+        {
+          "prefix": "Observation Summary:",
+          "description": "Summary of the latest observation from reflection."
+        },
+        {
+          "prefix": "Procedural Memory:",
+          "description": "Accumulated learnings about how to perform actions successfully."
+        },
+        {
+          "prefix": "Facts:",
+          "description": "Complete, current list of verified facts."
+        },
+        {
+          "prefix": "Constraints:",
+          "description": "Limitations, requirements, or boundary conditions."
+        },
+        {
+          "prefix": "Open Questions:",
+          "description": "Unresolved questions that should be investigated."
+        },
+        {
+          "prefix": "Assumptions:",
+          "description": "Working beliefs that need to be verified."
+        },
+        {
+          "prefix": "Route Rationale:",
+          "description": "Rationale for the current route selection."
+        },
+        {
+          "prefix": "Previous Working Plan:",
+          "description": "The previous step's working plan."
+        },
+        {
+          "prefix": "Reasoning: Let's think step by step in order to",
+          "description": "${reasoning}"
+        },
+        {
+          "prefix": "Working Plan:",
+          "description": "A high level plan of what types of actions are needed to complete the query."
+        },
+        {
+          "prefix": "Action Description:",
+          "description": "Natural language description of the action being taken (for logging and history)."
+        },
+        {
+          "prefix": "Action Justification:",
+          "description": "Explanation of why this action was chosen and how it advances the working plan."
+        },
+        {
+          "prefix": "Function Name:",
+          "description": "The name of the function to call from available_functions."
+        },
+        {
+          "prefix": "Arguments:",
+          "description": "Complete arguments for the function call with all required parameters."
+        }
+      ]
+    },
+    "lm": null
+  },
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.11",
+      "dspy": "3.0.3",
+      "cloudpickle": "3.1"
+    },
+    "recovered_from_gepa": "/app/data/logs/gaia/optimize/GAIA_OPTIMIZE_2025-11-07_11-08-50/gepa_state.bin",
+    "gepa_program_index": 1,
+    "gepa_validation_score": 1.2000000000000002,
+    "base_module": "/app/exo/dspy_modules/compiled/task_agent/2025-10-27_21-03-38.json"
+  }
+}

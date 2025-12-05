@@ -1,0 +1,46 @@
+---
+globs: tests/**
+alwaysApply: false
+---
+
+# Pytest & Testing Guidelines
+
+## Fixture-First Development
+- **ALWAYS** check `conftest.py` for existing fixtures before creating test data
+- **NEVER** remove existing fixture arguments unless explicitly requested
+- **USE** prebuilt fixtures (`mock_reflection`, `mock_domain_router`, etc.) instead of inline signatures
+- **EXTEND** fixtures using `model_copy(update={...})` when variations are needed
+
+## DSPy Testing Patterns
+```python
+# ✅ Preferred pattern for DSPy module mocking:
+prediction = create_prediction_from_signature(
+    signature_instance=mock_fixture,  # Use existing fixture
+    signature_class=SignatureClass    # Provide class for output_fields
+)
+mock_agent.module.acall.return_value = prediction
+
+# ❌ Avoid: Creating incomplete inline signatures
+# ❌ Avoid: Complex MagicMock setups for dspy.Prediction
+```
+
+## Development Flow
+1. **UNDERSTAND** existing patterns before changing anything
+2. **ASK** clarifying questions when uncertain:
+   - "Should I keep existing fixture arguments?"
+   - "Do you want this pattern applied to all similar tests?"
+   - "Should I use prebuilt fixtures from conftest.py?"
+3. **APPLY** patterns consistently across all similar code
+4. **VERIFY** existing functionality still works
+
+## Code Change Principles
+- **SURGICAL** changes only - minimal updates to fulfill requirements
+- **PRESERVE** existing interfaces and working patterns
+- **SIMPLE** over clever - prefer straightforward solutions
+- **CONSISTENT** patterns within the same change set
+
+## Test Quality
+- **MEANINGFUL** assertions that test behavior, not just structure
+- **REALISTIC** mock data using complete signature fields
+- **LEVERAGE** existing infrastructure (helpers, fixtures, utilities)
+- Focus on testing **critical workflows** and **state management**

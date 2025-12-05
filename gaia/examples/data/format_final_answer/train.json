@@ -1,0 +1,47 @@
+[
+    
+      {
+        "task_id": "bda648d7-d618-4883-88f4-3466eabd860e",
+        "question": "What is Minnesota's second most populous city? Just give me the city name without abbreviations.",
+        "answer": "Saint Paul",
+        "raw_answer": "St. Paul"
+      },
+      
+      
+      {
+        "task_id": "5d0080cb-90d7-4712-bc33-848150e917d3",
+        "question": "What was the surface area in square meters of the solar panel array calculated in the MIT study on Mars habitat energy requirements?",
+        "answer": "156.8",
+        "raw_answer": "156.8 m²"
+      },
+      {
+        "task_id": "5d0080cb-90d7-4712-bc33-848150e917d3",
+        "question": "According to the Stanford Engineering report on water conservation, what volume in liters was calculated for the average daily household usage?",
+        "answer": "425.3",
+        "raw_answer": "425.3 L"
+      },
+      {
+        "task_id": "7bd855d8-463d-4ed5-93ca-5fe35145f733",
+        "question": "The quarterly revenue report shows two product lines. Product A generated revenue and Product B generated revenue. What was the total combined revenue in USD? Express your answer with two decimal places.",
+        "answer": "1547892.45",
+        "raw_answer": "$1,547,892.45"
+      },
+      {
+        "task_id": "7bd855d8-463d-4ed5-93ca-5fe35145f733",
+        "question": "Based on the attached financial statement, what was the net profit for Q3 2023? Provide the amount in USD with two decimal places.",
+        "answer": "234567.89",
+        "raw_answer": "$234,567.89"
+      },
+      {
+        "task_id": "7dd30055-0198-452e-8c25-f73dbe27dcb8",
+        "question": "Using the molecular dynamics simulation data, calculate the bond length between carbon atoms C1 and C2 in the benzene molecule. Report in Angstroms.",
+        "answer": "1.39",
+        "raw_answer": "1.39 Angstroms"
+      },
+      {
+        "task_id": "7dd30055-0198-452e-8c25-f73dbe27dcb8",
+        "question": "From the crystallography data of lysozyme, what is the distance between the alpha carbon of residue 52 and residue 53? Express in Angstroms.",
+        "answer": "3.81",
+        "raw_answer": "3.81 Angstroms"
+      }
+]

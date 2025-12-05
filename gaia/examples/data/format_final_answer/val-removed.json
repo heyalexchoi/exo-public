@@ -1,0 +1,52 @@
+[
+  {
+    "task_id": "935e2cff-ae78-4218-b3f5-115589b19dae",
+    "question": "In the year 2022, and before December, what does \"R\" stand for in the three core policies of the type of content that was violated in the public logs on the Legume Wikipedia page?",
+    "answer": "research",
+    "raw_answer": "No evidence of any violations of Wikipedia's three core content policies (Neutral Point of View, Verifiability, and No Original Research) was found in the public logs or edit history for the Legume Wikipedia page in 2022 before December, despite targeted searches of revisions and Special:Log entries. This suggests the query's premise may refer to a non-logged event, a different page/year, or a misremembered incident. However, in the context of these core policies, 'R' stands for 'Research' in No Original Research (NOR).",
+    "formatted_answer": "Research"
+  },
+  {
+    "task_id": "3f57289b-8c60-48be-bd80-01f8099ca449",
+    "question": "How many at bats did the Yankee with the most walks in the 1977 regular season have that same season?",
+    "answer": "519",
+    "raw_answer": "519 (Roy White, 1977 New York Yankees walks leader with 75 BB; source: Baseball Almanac team hitting stats)",
+    "formatted_answer": "519"
+  },
+  {
+    "task_id": "f2feb6a4-363c-4c09-a804-0db564eafd68",
+    "question": "I'm thinking about selling my home, so I want to learn more about how homes in my area sold recently. I live in Pearl City, Hawaii, which is on the island of Oahu. I know two homes near me that sold in 2022 were 2072 Akaikai Loop, and 2017 Komo Mai Drive. Find which of those homes sold for more in 2022, and tell me how much it sold for. Don't put commas or decimal places in the answer.",
+    "answer": "900000",
+    "raw_answer": "2017 Komo Mai Drive\n900000",
+    "formatted_answer": "900000"
+  },
+  {
+    "task_id": "f2feb6a4-363c-4c09-a804-0db564eafd68",
+    "question": "I'm thinking about selling my home, so I want to learn more about how homes in my area sold recently. I live in Pearl City, Hawaii, which is on the island of Oahu. I know two homes near me that sold in 2022 were 2072 Akaikai Loop, and 2017 Komo Mai Drive. Find which of those homes sold for more in 2022, and tell me how much it sold for. Don't put commas or decimal places in the answer.",
+    "answer": "900000",
+    "raw_answer": "2017 Komo Mai Drive sold for more at 900000",
+    "formatted_answer": "900000"
+  },
+  {
+    "task_id": "4b6bb5f7-f634-410e-815d-e673ab7f8632",
+    "question": "In Series 9, Episode 11 of Doctor Who, the Doctor is trapped inside an ever-shifting maze. What is this location called in the official script for the episode? Give the setting exactly as it appears in the first scene heading.",
+    "answer": "THE CASTLE",
+    "raw_answer": "INT. THE CASTLE - DAY",
+    "formatted_answer": "THE CASTLE"
+  },
+  {
+    "task_id": "ded28325-3447-4c56-860f-e497d6fb3577",
+    "question": "This is a secret message my friend gave me. It says where we should meet for our picnic on Friday. The only problem is, it's encrypted in the Caesar cipher, so I can't read it. Can you tell me what it says? This is the message:\nZsmxsm sc sx Zyvilsec Zvkjk.",
+    "answer": "Picnic is in Polybius Plaza.",
+    "raw_answer": "Picnic is in Polybius Plaza.",
+    "formatted_answer": "Picnic is in Polybius Plaza."
+  },
+  {
+    "task_id": "42576abe-0deb-4869-8c63-225c2d75a95a",
+    "question": "In the fictional language of Tizin, basic sentences are arranged with the Verb first, followed by the direct object, followed by the subject of the sentence. I want to express my love for apples to my Tizin friend. \n\nThe word that indicates oneself is \"Pa\" is the nominative form, \"Mato\" is the accusative form, and \"Sing\" is the genitive form. \n\nThe root verb that indicates an intense like for something is \"Maktay\". When it is used in the present, it is used in it's root form, when it is used in the preterit past, it is \"Tay\", and when it is used in the imperfect past, it is \"Aktay\". It is used differently than in English, and is better translated as \"is pleasing to\", meaning that the thing doing the liking is actually the object of the sentence rather than the subject.\n\nThe word for apples is borrowed from English in Tizin, and so it is \"Apple\" is the nominative form, \"Zapple\" is the accusative form, and \"Izapple\" is the genitive form. \n\nPlease translate \"I like apples\" to Tizin.",
+    "answer": "Maktay mato apple",
+    "raw_answer": "Maktay Mato Apple\nGloss: Maktay = 'is pleasing to' (verb, present-root); Mato = 'me/I' (accusative/liker); Apple = 'apples' (nominative/liked).",
+    "formatted_answer": "Maktay Mato Apple"
+  }
+]
+

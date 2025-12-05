@@ -1,0 +1,26 @@
+graph TD
+    Query[Query Input] --> TaskAgent[TaskAgentModule<br/>DSPy Program]
+    
+    TaskAgent --> LangGraph[LangGraph Orchestrator]
+    
+    subgraph "ReAct Loop"
+        LangGraph --> Reflection[ReflectionModule<br/>Integrate observation into knowledge state]
+        Reflection --> Router[DomainRouterModule<br/>Domain Expert Selection]
+        Router --> Actions[Domain Action Modules<br/>Planning and Tool Call Formation]
+        Actions --> ToolExec[ToolExecutorNode<br/>Tool Invocation]
+        ToolExec -->|observation| Reflection
+    end
+    
+    ToolExec -->|final_answer| Format[FormatFinalAnswerModule]
+    Format --> Output[Formatted Answer]
+    
+    subgraph "Tool Adapters"
+        ToolExec --> Browser[BrowserUseAdapter]
+        ToolExec --> Code[CodeInterpreter]
+    end
+    
+    style TaskAgent fill:#e1f5ff
+    style Reflection fill:#fff4e1
+    style Router fill:#ffe1f5
+    style Actions fill:#e1ffe1
+    style LangGraph fill:#f0f0f0

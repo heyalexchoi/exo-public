@@ -1,0 +1,20 @@
+services:
+  exo-test:
+    image: exo-app:latest
+    volumes:
+      - .:/app
+      - ./tests:/app/tests
+    environment:
+      - PYTHONPATH=/app
+      - TEST_MODE=true
+    security_opt:
+      - no-new-privileges:true
+      - seccomp:unconfined
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_PTRACE
+    tty: true
+    stdin_open: true
+    command: ["/bin/bash"]
+    
